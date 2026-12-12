@@ -1,0 +1,12 @@
+{
+  "quiztest": {
+    "password": "57266378b30f6811a1982d4524f97c4c66d17c83064183762feac9e3aef0368f",
+    "salt": "56c347a9890e222d46d01aceca4f55c6",
+    "bestScore": 0
+  },
+  "browseruser": {
+    "password": "b8dbf69bfb06624b63135a509aaab3bfdde47c7ec1f7263f72fd5aa02314d841",
+    "salt": "83fe36de769e6c4b23e3d2af21de85cb",
+    "bestScore": 100
+  }
+}

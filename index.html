@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>국기 맞추기 퀴즈</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: #101c31;
+      --panel-2: #172842;
+      --line: #314b70;
+      --cyan: #4ac4eb;
+      --pink: #ff5f74;
+      --yellow: #ffd84d;
+      --white: #f7fbff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--white);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background:
+        radial-gradient(circle at 70% 20%, rgba(44, 89, 145, .22), transparent 30%),
+        linear-gradient(135deg, #07111f 0%, #0a1830 100%);
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      height: 68px;
+      border-bottom: 1px solid #3e5577;
+      background: rgba(12, 27, 52, .92);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, .22);
+    }
+
+    .topbar-inner {
+      width: min(1480px, calc(100% - 32px));
+      height: 100%;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 8px;
+      height: 38px;
+      background: var(--pink);
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 950;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .brand-title strong { color: var(--cyan); }
+
+    .brand-user {
+      margin-top: 7px;
+      color: #b7c4d8;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .game-stats {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .stat {
+      min-width: 128px;
+      height: 48px;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      border: 1px solid #3f5577;
+      border-radius: 28px;
+      background: rgba(8, 21, 42, .72);
+    }
+
+    .stat span {
+      color: #9db0ca;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .stat strong {
+      margin-top: 4px;
+      color: var(--yellow);
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stage-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .stage-button {
+      height: 42px;
+      min-width: 84px;
+      border: 1px solid #405778;
+      border-radius: 12px;
+      color: #dfe8f6;
+      background: #142743;
+      font-weight: 900;
+    }
+
+    .stage-button.active {
+      border-color: #70ccec;
+      color: #07111f;
+      background: var(--cyan);
+      box-shadow: 0 0 16px rgba(74, 196, 235, .28);
+    }
+
+    .text-button {
+      height: 42px;
+      padding: 0 16px;
+      border: 1px solid #405778;
+      border-radius: 12px;
+      color: #dfe8f6;
+      background: #142743;
+      font-weight: 900;
+    }
+
+    .text-button.danger {
+      border-color: #9a4456;
+      color: #fff;
+      background: #b84b60;
+    }
+
+    .page {
+      width: min(1480px, calc(100% - 32px));
+      margin: 14px auto 28px;
+    }
+
+    .question-box {
+      min-height: 118px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      border: 2px solid #486991;
+      border-radius: 10px;
+      background:
+        linear-gradient(180deg, rgba(20, 46, 81, .94), rgba(18, 34, 58, .94));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .22), inset 0 0 28px rgba(51, 97, 152, .12);
+      text-align: center;
+    }
+
+    .question-kicker {
+      color: #ffcf55;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .question-kicker::before {
+      content: "";
+      display: inline-block;
+      width: 0;
+      height: 0;
+      margin-right: 9px;
+      border-top: 9px solid transparent;
+      border-bottom: 9px solid transparent;
+      border-left: 14px solid var(--pink);
+      vertical-align: 1px;
+    }
+
+    .question-name {
+      margin-top: 7px;
+      display: grid;
+      place-items: center;
+    }
+
+    .question-flag {
+      width: min(430px, 58vw);
+      height: 180px;
+      display: block;
+      object-fit: contain;
+      border: 4px solid #dfe9f6;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, .32);
+    }
+
+    .flag-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .flag-card {
+      position: relative;
+      height: 205px;
+      overflow: hidden;
+      border: 2px solid #304d70;
+      border-radius: 8px;
+      background: #10233e;
+      box-shadow:
+        inset 0 0 0 2px rgba(91, 136, 184, .12),
+        0 7px 16px rgba(0, 0, 0, .18);
+      transition: transform .14s ease, border-color .14s ease, filter .14s ease;
+    }
+
+    .flag-card:hover {
+      transform: translateY(-3px);
+      border-color: #75bbdd;
+      filter: brightness(1.08);
+    }
+
+    .flag-card.correct {
+      border: 4px solid #61dd98;
+      box-shadow: 0 0 24px rgba(97, 221, 152, .42);
+    }
+
+    .flag-card.wrong {
+      border: 4px solid #ff667a;
+      filter: grayscale(.35);
+    }
+
+    .flag-card:disabled { cursor: default; }
+
+    .flag-emoji {
+      height: 148px;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      color: #f6f9ff;
+      background:
+        linear-gradient(135deg, rgba(67, 115, 175, .18), rgba(255, 255, 255, .04)),
+        #10233e;
+      font-size: clamp(20px, 2vw, 28px);
+      font-weight: 950;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .flag-name {
+      height: 57px;
+      display: grid;
+      place-items: center;
+      border-top: 1px solid #2b4666;
+      color: #dce7f6;
+      background: #10233e;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .result-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: none;
+      place-items: center;
+      background: rgba(3, 8, 17, .72);
+    }
+
+    .result-backdrop.show { display: grid; }
+
+    .result-card {
+      width: min(440px, calc(100% - 32px));
+      padding: 34px;
+      border: 1px solid #536d90;
+      border-radius: 18px;
+      background: #111f35;
+      text-align: center;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, .45);
+    }
+
+    .result-card h2 { margin: 0 0 10px; font-size: 38px; }
+    .result-card p { color: #bac7da; }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .result-card button {
+      height: 52px;
+      margin-top: 12px;
+      padding: 0 28px;
+      border: 0;
+      border-radius: 9px;
+      color: #fff;
+      background: #2694c8;
+      font-weight: 950;
+    }
+
+    .result-card .give-up-result {
+      background: #b84b60;
+    }
+
+    @media (max-width: 1100px) {
+      .topbar-inner { grid-template-columns: 1fr auto; }
+      .game-stats { display: none; }
+      .flag-grid { grid-template-columns: repeat(4, 1fr); }
+      .flag-card { height: 190px; }
+      .flag-emoji { height: 135px; }
+    }
+
+    @media (max-width: 700px) {
+      .topbar { height: 62px; }
+      .topbar-inner { width: calc(100% - 20px); }
+      .brand-title { font-size: 16px; }
+      .brand-user { display: none; }
+      .text-button { height: 38px; padding: 0 10px; }
+      .stage-button { height: 38px; min-width: 68px; font-size: 12px; }
+      .page { width: calc(100% - 20px); }
+      .question-box { min-height: 104px; }
+      .question-kicker { font-size: 14px; }
+      .question-name { font-size: 34px; }
+      .flag-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .flag-card { height: 155px; }
+      .flag-emoji { height: 110px; font-size: 70px; }
+      .flag-name { height: 45px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <div>
+          <div class="brand-title"><strong>국기</strong> 맞추기 퀴즈</div>
+          <div class="brand-user" id="brandUser">국기 맞추기 도전</div>
+        </div>
+      </div>
+
+      <div class="game-stats">
+        <div class="stat">
+          <span>남은 시간 Time</span>
+          <strong id="timeValue">60</strong>
+        </div>
+        <div class="stat">
+          <span>현재 점수 Score</span>
+          <strong id="scoreValue">0</strong>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="stage-actions" aria-label="난이도 선택">
+          <button class="stage-button active" type="button" data-stage="1">1단계</button>
+          <button class="stage-button" type="button" data-stage="2">2단계</button>
+        </div>
+        <button class="text-button" id="restartButton">다시 시작</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="question-box" aria-live="polite">
+      <div>
+        <div class="question-kicker" id="questionKicker">이 국기의 나라 이름을 선택하세요!</div>
+        <div class="question-name" id="questionName"></div>
+      </div>
+    </section>
+    <section class="flag-grid" id="flagGrid" aria-label="국기 선택"></section>
+  </main>
+
+  <div class="result-backdrop" id="resultBackdrop">
+    <section class="result-card">
+      <h2>퀴즈 종료</h2>
+      <p id="resultText"></p>
+      <div class="result-actions">
+        <button id="playAgain" type="button">다시 도전</button>
+        <button class="give-up-result" id="giveUpButton" type="button">포기</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const countries = [
+      ["대한민국","🇰🇷"], ["미국","🇺🇸"], ["영국","🇬🇧"], ["프랑스","🇫🇷"], ["독일","🇩🇪"], ["이탈리아","🇮🇹"],
+      ["스페인","🇪🇸"], ["포르투갈","🇵🇹"], ["네덜란드","🇳🇱"], ["벨기에","🇧🇪"], ["스위스","🇨🇭"], ["오스트리아","🇦🇹"],
+      ["덴마크","🇩🇰"], ["노르웨이","🇳🇴"], ["스웨덴","🇸🇪"], ["핀란드","🇫🇮"], ["폴란드","🇵🇱"], ["체코","🇨🇿"],
+      ["헝가리","🇭🇺"], ["그리스","🇬🇷"], ["튀르키예","🇹🇷"], ["아일랜드","🇮🇪"], ["아이슬란드","🇮🇸"], ["루마니아","🇷🇴"],
+      ["러시아","🇷🇺"], ["우크라이나","🇺🇦"], ["불가리아","🇧🇬"], ["크로아티아","🇭🇷"], ["세르비아","🇷🇸"], ["슬로베니아","🇸🇮"],
+      ["중국","🇨🇳"], ["일본","🇯🇵"], ["태국","🇹🇭"], ["베트남","🇻🇳"], ["필리핀","🇵🇭"], ["인도네시아","🇮🇩"],
+      ["말레이시아","🇲🇾"], ["싱가포르","🇸🇬"], ["인도","🇮🇳"], ["파키스탄","🇵🇰"], ["방글라데시","🇧🇩"], ["네팔","🇳🇵"],
+      ["스리랑카","🇱🇰"], ["몽골","🇲🇳"], ["카자흐스탄","🇰🇿"], ["우즈베키스탄","🇺🇿"], ["조지아","🇬🇪"], ["아제르바이잔","🇦🇿"],
+      ["이란","🇮🇷"], ["이라크","🇮🇶"], ["이스라엘","🇮🇱"], ["사우디아라비아","🇸🇦"], ["아랍에미리트","🇦🇪"], ["카타르","🇶🇦"],
+      ["요르단","🇯🇴"], ["쿠웨이트","🇰🇼"], ["오만","🇴🇲"], ["예멘","🇾🇪"], ["레바논","🇱🇧"], ["시리아","🇸🇾"],
+      ["캐나다","🇨🇦"], ["멕시코","🇲🇽"], ["브라질","🇧🇷"], ["아르헨티나","🇦🇷"], ["칠레","🇨🇱"], ["페루","🇵🇪"],
+      ["콜롬비아","🇨🇴"], ["베네수엘라","🇻🇪"], ["에콰도르","🇪🇨"], ["볼리비아","🇧🇴"], ["파라과이","🇵🇾"], ["우루과이","🇺🇾"],
+      ["쿠바","🇨🇺"], ["자메이카","🇯🇲"], ["코스타리카","🇨🇷"], ["파나마","🇵🇦"], ["도미니카공화국","🇩🇴"], ["바하마","🇧🇸"],
+      ["호주","🇦🇺"], ["뉴질랜드","🇳🇿"], ["피지","🇫🇯"], ["파푸아뉴기니","🇵🇬"], ["사모아","🇼🇸"], ["통가","🇹🇴"],
+      ["이집트","🇪🇬"], ["리비아","🇱🇾"], ["튀니지","🇹🇳"], ["알제리","🇩🇿"], ["모로코","🇲🇦"], ["수단","🇸🇩"],
+      ["남수단","🇸🇸"], ["에티오피아","🇪🇹"], ["케냐","🇰🇪"], ["탄자니아","🇹🇿"], ["우간다","🇺🇬"], ["르완다","🇷🇼"],
+      ["나이지리아","🇳🇬"], ["가나","🇬🇭"], ["세네갈","🇸🇳"], ["코트디부아르","🇨🇮"], ["카메룬","🇨🇲"], ["콩고","🇨🇬"],
+      ["남아프리카공화국","🇿🇦"], ["나미비아","🇳🇦"], ["보츠와나","🇧🇼"], ["잠비아","🇿🇲"], ["짐바브웨","🇿🇼"], ["앙골라","🇦🇴"],
+      ["알바니아","🇦🇱"], ["벨라루스","🇧🇾"], ["보스니아 헤르체고비나","🇧🇦"], ["에스토니아","🇪🇪"],
+      ["라트비아","🇱🇻"], ["리투아니아","🇱🇹"], ["룩셈부르크","🇱🇺"], ["몰도바","🇲🇩"], ["몬테네그로","🇲🇪"],
+      ["북마케도니아","🇲🇰"], ["슬로바키아","🇸🇰"], ["키프로스","🇨🇾"], ["몰타","🇲🇹"], ["안도라","🇦🇩"],
+      ["리히텐슈타인","🇱🇮"], ["모나코","🇲🇨"], ["산마리노","🇸🇲"], ["바티칸","🇻🇦"], ["코소보","🇽🇰"],
+      ["아프가니스탄","🇦🇫"], ["미얀마","🇲🇲"], ["캄보디아","🇰🇭"], ["라오스","🇱🇦"], ["동티모르","🇹🇱"], ["브루나이","🇧🇳"],
+      ["부탄","🇧🇹"], ["몰디브","🇲🇻"], ["대만","🇹🇼"], ["홍콩","🇭🇰"], ["마카오","🇲🇴"], ["팔레스타인","🇵🇸"],
+      ["투르크메니스탄","🇹🇲"], ["키르기스스탄","🇰🇬"], ["타지키스탄","🇹🇯"], ["아르메니아","🇦🇲"], ["바레인","🇧🇭"],
+      ["벨리즈","🇧🇿"], ["엘살바도르","🇸🇻"], ["과테말라","🇬🇹"], ["온두라스","🇭🇳"], ["니카라과","🇳🇮"], ["아이티","🇭🇹"],
+      ["바베이도스","🇧🇧"], ["트리니다드 토바고","🇹🇹"], ["가이아나","🇬🇾"], ["수리남","🇸🇷"], ["그레나다","🇬🇩"],
+      ["세인트루시아","🇱🇨"], ["앤티가 바부다","🇦🇬"], ["세인트키츠 네비스","🇰🇳"], ["세인트빈센트 그레나딘","🇻🇨"], ["도미니카연방","🇩🇲"],
+      ["모리타니","🇲🇷"], ["감비아","🇬🇲"], ["기니","🇬🇳"], ["기니비사우","🇬🇼"], ["시에라리온","🇸🇱"],
+      ["라이베리아","🇱🇷"], ["토고","🇹🇬"], ["베냉","🇧🇯"], ["부르키나파소","🇧🇫"], ["말리","🇲🇱"],
+      ["니제르","🇳🇪"], ["차드","🇹🇩"], ["중앙아프리카공화국","🇨🇫"], ["적도 기니","🇬🇶"], ["가봉","🇬🇦"],
+      ["콩고 민주공화국","🇨🇩"], ["상투메 프린시페","🇸🇹"], ["케이프베르데","🇨🇻"], ["모잠비크","🇲🇿"], ["마다가스카르","🇲🇬"],
+      ["말라위","🇲🇼"], ["부룬디","🇧🇮"], ["에리트레아","🇪🇷"], ["소말리아","🇸🇴"], ["지부티","🇩🇯"],
+      ["레소토","🇱🇸"], ["에스와티니","🇸🇿"], ["세이셸","🇸🇨"], ["모리셔스","🇲🇺"],
+      ["솔로몬제도","🇸🇧"], ["바누아투","🇻🇺"], ["키리바시","🇰🇮"], ["미크로네시아","🇫🇲"],
+      ["마셜제도","🇲🇭"], ["팔라우","🇵🇼"], ["나우루","🇳🇷"]
+    ];
+
+    const stageOneNames = new Set([
+      "대한민국","미국","영국","프랑스","독일","이탈리아","스페인","포르투갈","네덜란드","벨기에",
+      "스위스","오스트리아","덴마크","노르웨이","스웨덴","핀란드","폴란드","체코","헝가리","그리스",
+      "튀르키예","아일랜드","아이슬란드","루마니아","러시아","우크라이나","크로아티아","세르비아","슬로베니아",
+      "중국","일본","태국","베트남","필리핀","인도네시아","말레이시아","싱가포르","인도","파키스탄",
+      "방글라데시","몽골","카자흐스탄","우즈베키스탄","이란","이라크","이스라엘","사우디아라비아",
+      "아랍에미리트","카타르","요르단","쿠웨이트","오만","캐나다","멕시코","브라질","아르헨티나","칠레","페루",
+      "콜롬비아","베네수엘라","쿠바","자메이카","코스타리카","파나마","호주","뉴질랜드","피지",
+      "이집트","리비아","튀니지","알제리","모로코","수단","에티오피아","케냐","탄자니아","우간다",
+      "나이지리아","가나","세네갈","카메룬","남아프리카공화국","나미비아","잠비아","짐바브웨","앙골라"
+    ]);
+
+    const stageOneCountries = countries.filter(country => stageOneNames.has(country[0]));
+    const stageTwoCountries = countries.filter(country => !stageOneNames.has(country[0]));
+
+    let currentQuestion = null;
+    let currentStage = 1;
+    let score = 0;
+    let remaining = 60;
+    let answered = false;
+    let timer = null;
+    let questionCount = 0;
+
+    const flagGrid = document.getElementById("flagGrid");
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function emojiToCountryCode(flagEmoji) {
+      return [...flagEmoji]
+        .map(character => String.fromCharCode(character.codePointAt(0) - 127397))
+        .join("")
+        .toLowerCase();
+    }
+
+    function flagImageUrl(country) {
+      return `https://flagcdn.com/w640/${emojiToCountryCode(country[1])}.png`;
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      timer = setInterval(() => {
+        remaining -= 1;
+        document.getElementById("timeValue").textContent = remaining;
+        if (remaining <= 0) endGame();
+      }, 1000);
+    }
+
+    function newQuestion() {
+      if (remaining <= 0) return;
+      answered = false;
+      questionCount += 1;
+      const stageCountries = currentStage === 1 ? stageOneCountries : stageTwoCountries;
+      const correct = stageCountries[Math.floor(Math.random() * stageCountries.length)];
+      const pool = shuffle(stageCountries.filter(country => country[0] !== correct[0])).slice(0, 11);
+      const choices = shuffle([correct, ...pool]);
+      currentQuestion = correct;
+      const questionName = document.getElementById("questionName");
+      questionName.innerHTML =
+        `<img class="question-flag" src="${flagImageUrl(correct)}" alt="${correct[0]} 국기">`;
+      document.getElementById("questionKicker").textContent =
+        `이 국기의 나라 이름을 선택하세요! · ${questionCount}번째 문제`;
+      flagGrid.innerHTML = "";
+      choices.forEach(country => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "flag-card";
+        button.dataset.country = country[0];
+        button.innerHTML = `
+          <span class="flag-emoji">${country[0]}</span>
+        `;
+        button.addEventListener("click", () => chooseAnswer(button, country));
+        flagGrid.appendChild(button);
+      });
+    }
+
+    function chooseAnswer(button, country) {
+      if (answered) return;
+      answered = true;
+      const cards = [...flagGrid.querySelectorAll(".flag-card")];
+      cards.forEach(card => card.disabled = true);
+      if (country[0] === currentQuestion[0]) {
+        button.classList.add("correct");
+        score += 100;
+        remaining = Math.min(60, remaining + 2);
+        document.getElementById("scoreValue").textContent = score;
+      } else {
+        button.classList.add("wrong");
+        cards.forEach(card => {
+          if (card.dataset.country === currentQuestion[0]) {
+            card.classList.add("correct");
+          }
+        });
+      }
+      setTimeout(newQuestion, 650);
+    }
+
+    async function endGame() {
+      clearInterval(timer);
+      document.getElementById("resultText").textContent = `최종 점수는 ${score}점입니다.`;
+      document.getElementById("resultBackdrop").classList.add("show");
+    }
+
+    function startGame() {
+      clearInterval(timer);
+      score = 0;
+      remaining = 60;
+      questionCount = 0;
+      document.getElementById("scoreValue").textContent = "0";
+      document.getElementById("timeValue").textContent = "60";
+      document.getElementById("resultBackdrop").classList.remove("show");
+      newQuestion();
+      startTimer();
+    }
+
+    document.getElementById("restartButton").addEventListener("click", startGame);
+    document.getElementById("playAgain").addEventListener("click", startGame);
+    document.getElementById("giveUpButton").addEventListener("click", () => {
+      document.getElementById("resultBackdrop").classList.remove("show");
+    });
+    document.querySelectorAll(".stage-button").forEach(button => {
+      button.addEventListener("click", () => {
+        currentStage = Number(button.dataset.stage);
+        document.querySelectorAll(".stage-button").forEach(stageButton => {
+          stageButton.classList.toggle("active", stageButton === button);
+        });
+        document.getElementById("brandUser").textContent =
+          currentStage === 1 ? "1단계 · 기본 국기 도전" : "2단계 · 어려운 국기 도전";
+        startGame();
+      });
+    });
+    startGame();
+  </script>
+</body>
+</html>
